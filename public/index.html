@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5f2">
+    <meta name="description" content="Meet new people and share a thoughtful conversation on MITRA.">
+    <title>MITRA — Meet. Chat. Connect.</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MITRA home">
+        <img class="brand-logo" src="/images/mitra-logo.png" alt="MITRA — Meet. Chat. Connect.">
+      </a>
+      <nav class="top-actions" aria-label="Main navigation">
+        <a class="quiet-link" href="#how-it-works">How it works</a>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> A little more human, one chat at a time</div>
+          <h1>Good conversations<br>start with <span>hello.</span></h1>
+          <p class="hero-description">Meet someone new, trade a few thoughts, and see where a conversation takes you.</p>
+          <div class="trust-note"><span class="trust-icon" aria-hidden="true">✳</span> No profiles to build. Just people, being people.</div>
+        </div>
+        <div class="entry-card" id="entry-card">
+          <div class="card-heading">
+            <div class="card-icon" aria-hidden="true">↗</div>
+            <div><h2>Find your next conversation</h2><p>It starts with a name.</p></div>
+          </div>
+          <form id="entry-form">
+            <label for="nickname">Your nickname</label>
+            <div class="input-wrap"><span aria-hidden="true">@</span><input id="nickname" name="nickname" maxlength="20" minlength="2" autocomplete="nickname" placeholder="e.g. sunnyday" required><span class="input-count" id="nickname-count">0/20</span></div>
+            <p class="field-help">2–20 letters, numbers, _ or -. No real name needed.</p>
+            <fieldset class="age-options">
+              <legend>Your age group <span>· required</span></legend>
+              <label class="age-option"><input type="radio" name="ageGroup" value="16-17" required><span>16–17</span></label>
+              <label class="age-option"><input type="radio" name="ageGroup" value="18+"><span>18+</span></label>
+            </fieldset>
+            <p class="age-notice">Age group is self-reported, not verified. Chats are matched within the selected group. Never share personal or identifying details.</p>
+            <button class="primary-button" type="submit">Start a conversation <span aria-hidden="true">→</span></button>
+            <p class="minimum-age">MITRA is for people aged 16 and up.</p>
+          </form>
+          <div class="entry-error" id="entry-error" role="alert" hidden></div>
+        </div>
+        <div class="hero-decoration decoration-one" aria-hidden="true"></div>
+        <div class="hero-decoration decoration-two" aria-hidden="true"></div>
+      </section>
+
+      <section class="experience" id="chat-experience" hidden>
+        <div class="chat-shell">
+          <aside class="chat-sidebar">
+            <div class="sidebar-title"><span class="sidebar-mark">✳</span><div><h2>Your space</h2><p>Here for a good chat.</p></div></div>
+            <div class="profile-chip"><span class="avatar avatar-you" id="my-avatar">Y</span><div><strong id="my-nickname">You</strong><small id="my-age-group">Age group</small></div><span class="online-indicator" title="Online"></span></div>
+            <div class="sidebar-rule"></div>
+            <div class="sidebar-section-label">YOUR CONVERSATION</div>
+            <div class="partner-chip"><span class="avatar avatar-peer" id="peer-avatar">?</span><div><strong id="peer-name">Waiting for someone</strong><small id="peer-status">Not connected</small></div></div>
+            <div class="sidebar-spacer"></div>
+            <div class="safety-card"><span class="safety-card-icon">♡</span><strong>Keep it kind</strong><p>Be respectful. Never share personal details. You can leave or report at any time.</p><a href="#safety">Our safety basics <span aria-hidden="true">↗</span></a></div>
+            <button class="text-button exit-button" id="exit-button" type="button">Leave MITRA <span aria-hidden="true">↗</span></button>
+          </aside>
+          <section class="conversation">
+            <header class="conversation-header">
+              <div><div class="conversation-title"><span class="online-indicator"></span><h2 id="conversation-title">Your conversation</h2></div><p id="conversation-subtitle">A new connection is just around the corner.</p></div>
+              <div class="conversation-tools">
+                <button class="tool-button" id="invite-button" type="button" title="Create a private room"><span aria-hidden="true">↗</span><span>Invite</span></button>
+                <button class="tool-button report-button" id="report-button" type="button" title="Report this user" disabled><span aria-hidden="true">⚑</span><span>Report</span></button>
+                <button class="tool-button block-button" id="block-button" type="button" title="Block this user" disabled><span aria-hidden="true">⊘</span><span>Block</span></button>
+              </div>
+            </header>
+            <div class="chat-toolbar"><span class="chat-mode"><span class="mode-dot"></span><span id="chat-mode-label">Ready when you are</span></span><span id="online-summary">Finding your people</span></div>
+            <div class="messages" id="messages" aria-live="polite" aria-label="Conversation messages">
+              <div class="welcome-message" id="welcome-message"><div class="welcome-orb">✳</div><h3>Every good chat starts somewhere.</h3><p>Say hello to a new connection, or make a private room and invite a friend.</p><button class="primary-button compact-button" id="find-match-button" type="button">Find someone to chat with <span aria-hidden="true">→</span></button></div>
+            </div>
+            <div class="typing-indicator" id="typing-indicator" aria-live="polite" hidden><span class="typing-dots"><i></i><i></i><i></i></span><span id="typing-label">Someone is typing</span></div>
+            <div class="composer-wrap">
+              <div class="composer">
+                <button class="emoji-button" id="emoji-button" type="button" aria-label="Add an emoji" title="Add an emoji">☺</button>
+                <textarea id="message-input" rows="1" maxlength="1000" placeholder="Write something kind…" aria-label="Your message" disabled></textarea>
+                <button class="send-button" id="send-button" type="button" aria-label="Send message" disabled><span aria-hidden="true">↑</span></button>
+              </div>
+              <div class="composer-footer"><span>Be kind. Be curious. Keep it safe.</span><span id="character-count">0 / 1000</span></div>
+            </div>
+          </section>
+          <aside class="right-rail">
+            <div class="rail-top"><span class="rail-label">A NOTE FROM MITRA</span><span class="rail-spark">✳</span></div>
+            <div class="quote-card"><span class="quote-mark">“</span><p>The best conversations aren't planned. They're found.</p><span class="quote-credit">A little MITRA wisdom</span></div>
+            <div class="rail-divider"></div>
+            <div class="rail-label">QUICK ACTIONS</div>
+            <button class="rail-action" id="rail-match-button" type="button"><span class="rail-action-icon">↗</span><span><strong>Meet someone new</strong><small>Start a random chat</small></span><span class="rail-chevron">›</span></button>
+            <button class="rail-action" id="rail-room-button" type="button"><span class="rail-action-icon lilac">⌁</span><span><strong>Create a private room</strong><small>Invite with a link</small></span><span class="rail-chevron">›</span></button>
+            <div class="rail-divider"></div>
+            <div class="safety-mini" id="safety"><span>✦</span><p><strong>Your safety matters.</strong><br>Report, block, or leave any conversation that doesn't feel right.</p></div>
+          </aside>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="steps-section" id="how-it-works">
+        <div class="section-intro"><span class="eyebrow">A simpler way to connect</span><h2>Less swiping.<br><span>More talking.</span></h2></div>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-number">01</div><div class="step-illustration peach">✦</div><h3>Pick a nickname</h3><p>Choose a name that feels like you. No profile, email, or phone number required.</p></article>
+          <article class="step-card"><div class="step-number">02</div><div class="step-illustration lilac">↗</div><h3>Meet someone new</h3><p>Get paired with someone in your selected age group, or invite a friend to a private room.</p></article>
+          <article class="step-card"><div class="step-number">03</div><div class="step-illustration mint">♡</div><h3>Let it be a chat</h3><p>Share a thought, swap a laugh, or just say hello. Good things start small.</p></article>
+        </div>
+      </section>
+
+      <section class="safety-section">
+        <div class="safety-section-icon">♡</div>
+        <div><span class="eyebrow">A little care goes a long way</span><h2>Kindness is the<br><span>whole point.</span></h2><p>MITRA is built for respectful text conversations. Don't share your full name, location, contact details, or anything you wouldn't want a stranger to know. Sexual or explicit content isn't allowed. Use block and report if something feels wrong.</p></div>
+        <div class="safety-points"><div><span>01</span> Keep personal details private</div><div><span>02</span> Treat the other person with respect</div><div><span>03</span> Leave, block, or report when needed</div><div><span>04</span> Age groups are self-reported, not verified</div></div>
+      </section>
+
+      <section class="closing-cta"><div class="closing-star">✳</div><h2>Someone out there<br>is glad you said hello.</h2><a href="#home" class="primary-button">Start a conversation <span aria-hidden="true">→</span></a></section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="/" aria-label="MITRA home"><img class="brand-logo" src="/images/mitra-logo.png" alt="MITRA — Meet. Chat. Connect."></a><button class="footer-admin-link" id="admin-open" type="button">Moderation</button><span>Made for good conversations. © 2026 MITRA</span></footer>
+
+    <dialog class="modal" id="report-modal"><form method="dialog" id="report-form"><button class="modal-close" aria-label="Close">×</button><span class="eyebrow">Help keep MITRA safe</span><h2>Report this conversation</h2><p>Your report is private and will be reviewed by a moderator.</p><label for="report-reason">What happened?</label><select id="report-reason" required><option value="" selected disabled>Choose a reason</option><option value="harassment">Harassment or bullying</option><option value="sexual-content">Sexual or explicit content</option><option value="spam">Spam or scams</option><option value="other">Something else</option></select><button class="primary-button" id="submit-report" type="submit">Send private report</button></form></dialog>
+    <dialog class="modal" id="invite-modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><span class="eyebrow">A little more private</span><h2>Your room is ready</h2><p>Share this one-time invite link with one person in your age group.</p><div class="invite-link-row"><input id="invite-link" readonly aria-label="Invite link"><button class="copy-button" id="copy-invite" type="button">Copy</button></div><p class="modal-footnote">Rooms are temporary and close when everyone leaves. Don't share this link publicly.</p></form></dialog>
+    <dialog class="modal" id="admin-modal"><form id="admin-form"><button class="modal-close" type="button" id="admin-close">×</button><span class="eyebrow">MITRA staff</span><h2>Moderation dashboard</h2><p>Enter the server-side admin token to review reports.</p><label for="admin-token">Admin token</label><input id="admin-token" type="password" autocomplete="off" required><button class="primary-button" type="submit">Load reports</button><div id="admin-reports" class="admin-reports"></div></form></dialog>
+    <div class="toast global-toast" id="global-toast" role="status" aria-live="polite"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

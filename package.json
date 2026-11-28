@@ -1,0 +1,24 @@
+{
+  "name": "mitra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A privacy-conscious text chat for meeting new people",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check src/chat.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5",
+    "socket.io": "^4.8.1"
+  }
+}
