@@ -33,6 +33,14 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(express.json({ limit: "12kb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/search", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "search.html"));
+});
+
+app.get("/groups", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "groups.html"));
+});
 app.use("/api/", rateLimit({
   windowMs: 60_000,
   limit: 60,

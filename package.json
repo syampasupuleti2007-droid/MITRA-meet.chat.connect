@@ -8,7 +8,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "check": "node --check server.js && node --check src/chat.js && node --check src/images.js && node --check public/app.js"
+    "check": "node --check server.js && node --check src/chat.js && node --check src/images.js && node --check public/app.js && node --check public/search.js && node --check public/groups.js"
   },
   "engines": {
     "node": ">=20"

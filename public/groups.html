@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b1d">
+    <meta name="description" content="Browse public group chats or create a room on MITRA.">
+    <title>MITRA — Group Chats</title>
+    <link rel="stylesheet" href="/groups.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="/" aria-label="MITRA home">
+          <img class="brand-logo" src="/images/mitra-logo.png" alt="MITRA — Meet. Chat. Connect.">
+        </a>
+        <button class="nav-pill" id="back-modes-button" type="button"><span aria-hidden="true">←</span> Modes</button>
+      </div>
+      <nav class="top-actions" aria-label="Page navigation">
+        <button class="nav-pill" id="switch-search-button" type="button">Search person <span aria-hidden="true">↗</span></button>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="group-page" id="group-page" aria-labelledby="group-page-title">
+        <header class="group-page-header">
+          <button class="group-back-button" id="group-back-button" type="button"><span aria-hidden="true">←</span> Back</button>
+          <div>
+            <span class="eyebrow">PUBLIC GROUPS · AGE GROUP <strong id="group-age-label"></strong></span>
+            <h1 id="group-page-title">Find your group</h1>
+            <p>Meet up to seven people in a temporary group chat.</p>
+          </div>
+          <button class="icon-button group-refresh-button" id="group-refresh-button" type="button" aria-label="Refresh group list" title="Refresh group list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9a7 7 0 0 1 11.6-2L20 12M4 12l2.3 5a7 7 0 0 0 11.6-2"/></svg></button>
+        </header>
+        <div class="group-page-layout">
+          <form class="group-create-card" id="group-create-form">
+            <span class="group-card-kicker">MAKE A SPACE</span>
+            <h2>Create a public group</h2>
+            <p>Give your group a friendly name. People in your age group can join while it has space.</p>
+            <label for="group-name">Group name</label>
+            <input id="group-name" name="groupName" minlength="2" maxlength="32" autocomplete="off" placeholder="e.g. Book lovers" required>
+            <button class="primary-button" id="create-group-button" type="submit">Create group <span aria-hidden="true">→</span></button>
+            <small>Groups hold up to 8 people and close when everyone leaves. Messages aren't saved.</small>
+            <div class="directory-profile-pill">
+              <span class="avatar avatar-you" id="dir-avatar">Y</span>
+              <div><strong id="dir-nickname">You</strong><small id="dir-age-group">Age group</small></div>
+            </div>
+          </form>
+          <section class="group-list-card" aria-labelledby="group-list-title">
+            <div class="group-list-heading">
+              <div><span class="group-card-kicker">JOIN A CONVERSATION</span><h2 id="group-list-title">Open groups</h2></div>
+              <span class="group-list-status" id="group-list-status" role="status" aria-live="polite"></span>
+            </div>
+            <div class="group-list" id="group-list" aria-live="polite"><p class="group-empty">Loading groups…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="experience" id="chat-experience" aria-label="Group chat workspace" hidden>
+        <div class="chat-shell">
+          <aside class="chat-sidebar">
+            <div class="sidebar-title">
+              <span class="sidebar-mark"><svg class="spark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8L12 2Z"/><path d="m19 14 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/></svg></span>
+              <div><h2>Your space</h2><p>Public group room.</p></div>
+            </div>
+            <div class="profile-chip"><span class="avatar avatar-you" id="my-avatar">Y</span><div><strong id="my-nickname">You</strong><small id="my-age-group">Age group</small></div><span class="online-indicator" title="Online"></span></div>
+            <div class="sidebar-rule"></div>
+            <div class="sidebar-section-label">GROUP CHAT</div>
+            <div class="partner-chip"><span class="avatar avatar-peer" id="peer-avatar">G</span><div><strong id="peer-name">Group room</strong><small id="peer-status">0 members</small></div></div>
+            <div class="sidebar-spacer"></div>
+            <div class="safety-card"><span class="safety-card-icon">♡</span><strong>Keep it kind</strong><p>Be respectful. Never share personal details. You can leave or report at any time.</p><a href="/#how-it-works">Our safety basics <span aria-hidden="true">↗</span></a></div>
+            <button class="text-button exit-button" id="exit-button" type="button">Leave MITRA <span aria-hidden="true">↗</span></button>
+          </aside>
+
+          <section class="conversation">
+            <header class="conversation-header">
+              <div>
+                <div class="conversation-title"><span class="online-indicator"></span><h2 id="conversation-title">Group chat</h2></div>
+                <p id="conversation-subtitle">A public group in your selected age group.</p>
+              </div>
+              <div class="conversation-tools">
+                <button class="tool-button group-leave-button" id="group-leave-button" type="button" title="Leave this group"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Leave group</span></button>
+                <button class="tool-button report-button" id="report-button" type="button" title="Report selected member" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5"/><path d="M5 6c5-4 9 4 14 0v9c-5 4-9-4-14 0"/></svg><span>Report</span></button>
+                <button class="tool-button block-button" id="block-button" type="button" title="Block selected member" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Block</span></button>
+              </div>
+            </header>
+            <div class="chat-toolbar"><span class="chat-mode"><span class="mode-dot"></span><span id="chat-mode-label">Group chat</span></span><span id="online-summary">1/8 members</span></div>
+            <div class="group-member-tools" id="group-member-tools"><label for="group-member-target">Member actions</label><select id="group-member-target" aria-label="Choose a group member to report or block"><option value="">Choose a member</option></select><span>Choose a member to report or block</span></div>
+            <div class="messages" id="messages" aria-live="polite" aria-label="Group messages"></div>
+            <div class="typing-indicator" id="typing-indicator" aria-live="polite" hidden><span class="typing-dots"><i></i><i></i><i></i></span><span id="typing-label">Someone is typing</span></div>
+            <div class="composer-wrap">
+              <div class="composer">
+                <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <button class="photo-button" id="photo-button" type="button" aria-label="Choose a photo" title="Send a photo (not automatically moderated)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+                <textarea id="message-input" rows="1" maxlength="1000" placeholder="Write something kind…" aria-label="Your message" disabled></textarea>
+                <button class="send-button" id="send-button" type="button" aria-label="Send message" title="Send message" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+              </div>
+              <div class="composer-footer"><span>Be kind. No explicit photos. Images aren't scanned automatically.</span><span id="character-count">0 / 1000</span></div>
+            </div>
+          </section>
+
+          <aside class="right-rail">
+            <div class="rail-top"><span class="rail-label">IN THIS GROUP</span><svg class="rail-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9L12 2Z"/></svg></div>
+            <ul class="group-members-list" id="group-members-rail" aria-label="Group members"></ul>
+            <div class="rail-divider"></div>
+            <div class="rail-label">QUICK ACTIONS</div>
+            <button class="rail-action" id="rail-groups-button" type="button"><span class="rail-action-icon lilac"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19v-1.3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5V19ZM16 5.2a3.2 3.2 0 0 1 0 6.1M17 13a4.5 4.5 0 0 1 4 4.5V19"/></svg></span><span><strong>Browse open groups</strong><small>Leave and pick another room</small></span><span class="rail-chevron">›</span></button>
+            <div class="rail-divider"></div>
+            <div class="safety-mini" id="safety"><span>✦</span><p><strong>Your safety matters.</strong><br>Choose any member above to report or block, or leave anytime.</p></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="modal" id="report-modal"><form method="dialog" id="report-form"><button class="modal-close" type="button" id="report-close" aria-label="Close">×</button><span class="eyebrow">Help keep MITRA safe</span><h2>Report this member</h2><p>Your report is private and will be reviewed. Shared photos aren't stored, so reports include only a photo-sharing marker.</p><label for="report-reason">What happened?</label><select id="report-reason" required><option value="" selected disabled>Choose a reason</option><option value="harassment">Harassment or bullying</option><option value="sexual-content">Sexual or explicit content</option><option value="spam">Spam or scams</option><option value="other">Something else</option></select><button class="primary-button" id="submit-report" type="submit">Send private report</button></form></dialog>
+    <div class="toast global-toast" id="global-toast" role="status" aria-live="polite"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/groups.js" defer></script>
+  </body>
+</html>

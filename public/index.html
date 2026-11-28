@@ -15,6 +15,8 @@
       </a>
       <nav class="top-actions" aria-label="Main navigation">
         <a class="quiet-link" href="#how-it-works">How it works</a>
+        <a class="quiet-link" href="#rules-and-regulations">Rules</a>
+        <a class="quiet-link" href="/help.html">Help</a>
         <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
         </button>
@@ -44,111 +46,41 @@
               <label class="age-option"><input type="radio" name="ageGroup" value="18+"><span>18+</span></label>
             </fieldset>
             <p class="age-notice">Age group is self-reported, not verified. Chats are matched within the selected group. Never share personal or identifying details.</p>
-              <fieldset class="gender-options">
-                <legend>Your gender identity <span>· required</span></legend>
-                <label class="gender-option"><input type="radio" name="gender" value="male" required><span>Male</span></label>
-                <label class="gender-option"><input type="radio" name="gender" value="female"><span>Female</span></label>
-                <label class="gender-option"><input type="radio" name="gender" value="transgender"><span>Transgender</span></label>
-                <label class="gender-option"><input type="radio" name="gender" value="prefer-not-to-say"><span>Prefer not to say</span></label>
-              </fieldset>
-              <p class="gender-notice">Your choice is self-selected and shown beside your nickname in private chats and group rooms. It is not used for matching.</p>
+            <fieldset class="gender-options">
+              <legend>Your gender identity <span>· required</span></legend>
+              <label class="gender-option"><input type="radio" name="gender" value="male" required><span>Male</span></label>
+              <label class="gender-option"><input type="radio" name="gender" value="female"><span>Female</span></label>
+              <label class="gender-option"><input type="radio" name="gender" value="transgender"><span>Transgender</span></label>
+              <label class="gender-option"><input type="radio" name="gender" value="prefer-not-to-say"><span>Prefer not to say</span></label>
+            </fieldset>
+            <p class="gender-notice">Your choice is self-selected and shown beside your nickname in private chats and group rooms. It is not used for matching.</p>
             <button class="primary-button" type="submit">Continue <span aria-hidden="true">→</span></button>
-            <p class="minimum-age">MITRA is for people aged 16 and up.</p>
+            <p class="minimum-age">MITRA is for people aged 16 and up. <a class="rules-jump-link" href="#rules-and-regulations">Rules &amp; regulations ↓</a></p>
           </form>
           <div class="entry-error" id="entry-error" role="alert" hidden></div>
         </div>
         <div class="entry-card mode-card" id="mode-card" hidden>
           <div class="card-heading">
             <div class="card-icon" aria-hidden="true">✦</div>
-            <div><h2>Choose how to connect</h2><p>You can change your choice any time.</p></div>
+            <div><h2>Choose how to connect</h2><p>Each option opens its own full-page space.</p></div>
+          </div>
+          <div class="mode-profile-bar">
+            <span id="mode-profile-summary">Ready to chat</span>
+            <button class="mode-reset-button" id="change-details-button" type="button">Change details</button>
           </div>
           <div class="mode-choice-grid">
             <button class="mode-choice" id="search-person-button" type="button">
               <span class="mode-choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5.5M10.75 8.25v5.5"/></svg></span>
-              <span><strong>Search person</strong><small>Find one new person for a private chat.</small></span><span class="mode-choice-arrow" aria-hidden="true">→</span>
+              <span><strong>Search person</strong><small>Open full-page 1-on-1 matching and private chat.</small></span><span class="mode-choice-arrow" aria-hidden="true">→</span>
             </button>
             <button class="mode-choice" id="open-groups-button" type="button">
               <span class="mode-choice-icon group"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19v-1.3a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5V19ZM16 5.2a3.2 3.2 0 0 1 0 6.1M17 13a4.5 4.5 0 0 1 4 4.5V19"/></svg></span>
-              <span><strong>Group chats</strong><small>Browse public groups or start one.</small></span><span class="mode-choice-arrow" aria-hidden="true">→</span>
+              <span><strong>Group chats</strong><small>Open full-page public groups directory and rooms.</small></span><span class="mode-choice-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
         <div class="hero-decoration decoration-one" aria-hidden="true"></div>
         <div class="hero-decoration decoration-two" aria-hidden="true"></div>
-      </section>
-
-      <section class="group-page" id="group-page" aria-labelledby="group-page-title" hidden>
-        <header class="group-page-header">
-          <button class="group-back-button" id="group-back-button" type="button"><span aria-hidden="true">←</span> Back</button>
-          <div><span class="eyebrow">PUBLIC GROUPS · AGE GROUP <strong id="group-age-label"></strong></span><h2 id="group-page-title">Find your group</h2><p>Meet up to seven people in a temporary group chat.</p></div>
-          <button class="icon-button group-refresh-button" id="group-refresh-button" type="button" aria-label="Refresh group list" title="Refresh group list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9a7 7 0 0 1 11.6-2L20 12M4 12l2.3 5a7 7 0 0 0 11.6-2"/></svg></button>
-        </header>
-        <div class="group-page-layout">
-          <form class="group-create-card" id="group-create-form">
-            <span class="group-card-kicker">MAKE A SPACE</span><h3>Create a public group</h3><p>Give your group a friendly name. People in your age group can join while it has space.</p>
-            <label for="group-name">Group name</label>
-            <input id="group-name" name="groupName" minlength="2" maxlength="32" autocomplete="off" placeholder="e.g. Book lovers" required>
-            <button class="primary-button" id="create-group-button" type="submit">Create group <span aria-hidden="true">→</span></button>
-            <small>Groups hold up to 8 people and close when everyone leaves. Messages aren't saved.</small>
-          </form>
-          <section class="group-list-card" aria-labelledby="group-list-title">
-            <div class="group-list-heading"><div><span class="group-card-kicker">JOIN A CONVERSATION</span><h3 id="group-list-title">Open groups</h3></div><span class="group-list-status" id="group-list-status" role="status" aria-live="polite"></span></div>
-            <div class="group-list" id="group-list" aria-live="polite"><p class="group-empty">Loading groups…</p></div>
-          </section>
-        </div>
-      </section>
-
-      <section class="experience" id="chat-experience" hidden>
-        <div class="chat-shell">
-          <aside class="chat-sidebar">
-            <div class="sidebar-title"><span class="sidebar-mark"><svg class="spark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8L12 2Z"/><path d="m19 14 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z"/></svg></span><div><h2>Your space</h2><p>Here for a good chat.</p></div></div>
-            <div class="profile-chip"><span class="avatar avatar-you" id="my-avatar">Y</span><div><strong id="my-nickname">You</strong><small id="my-age-group">Age group</small></div><span class="online-indicator" title="Online"></span></div>
-            <div class="sidebar-rule"></div>
-            <div class="sidebar-section-label" id="sidebar-chat-label">YOUR CONVERSATION</div>
-            <div class="partner-chip"><span class="avatar avatar-peer" id="peer-avatar">?</span><div><strong id="peer-name">Waiting for someone</strong><small id="peer-status">Not connected</small></div></div>
-            <div class="sidebar-spacer"></div>
-            <div class="safety-card"><span class="safety-card-icon">♡</span><strong>Keep it kind</strong><p>Be respectful. Never share personal details. You can leave or report at any time.</p><a href="#safety">Our safety basics <span aria-hidden="true">↗</span></a></div>
-            <button class="text-button exit-button" id="exit-button" type="button">Leave MITRA <span aria-hidden="true">↗</span></button>
-          </aside>
-          <section class="conversation">
-            <header class="conversation-header">
-              <div><div class="conversation-title"><span class="online-indicator"></span><h2 id="conversation-title">Your conversation</h2><span class="gender-badge header-gender" id="peer-gender" hidden></span></div><p id="conversation-subtitle">A new connection is just around the corner.</p></div>
-              <div class="conversation-tools">
-                <button class="tool-button" id="invite-button" type="button" title="Create a private room"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg><span>Invite</span></button>
-                <button class="tool-button end-chat-button" id="end-chat-button" type="button" aria-label="End chat" title="End this chat" hidden><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>End chat</span></button>
-                <button class="tool-button group-leave-button" id="group-leave-button" type="button" title="Leave this group" hidden><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Leave group</span></button>
-                <button class="tool-button report-button" id="report-button" type="button" title="Report this user" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5"/><path d="M5 6c5-4 9 4 14 0v9c-5 4-9-4-14 0"/></svg><span>Report</span></button>
-                <button class="tool-button block-button" id="block-button" type="button" title="Block this user" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Block</span></button>
-              </div>
-            </header>
-            <div class="chat-toolbar"><span class="chat-mode"><span class="mode-dot"></span><span id="chat-mode-label">Ready when you are</span></span><span id="online-summary">Finding your people</span></div>
-            <div class="group-member-tools" id="group-member-tools" hidden><label for="group-member-target">Member actions</label><select id="group-member-target" aria-label="Choose a group member to report or block"><option value="">Choose a member</option></select><span>Choose a member to report or block</span></div>
-            <div class="messages" id="messages" aria-live="polite" aria-label="Conversation messages">
-              <div class="welcome-message" id="welcome-message"><div class="welcome-orb">✳</div><h3>Every good chat starts somewhere.</h3><p>Say hello to a new connection, or make a private room and invite a friend.</p><button class="primary-button compact-button" id="find-match-button" type="button">Find someone to chat with <span aria-hidden="true">→</span></button></div>
-            </div>
-            <div class="typing-indicator" id="typing-indicator" aria-live="polite" hidden><span class="typing-dots"><i></i><i></i><i></i></span><span id="typing-label">Someone is typing</span></div>
-            <div class="composer-wrap">
-              <div class="composer">
-                <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                <button class="photo-button" id="photo-button" type="button" aria-label="Choose a photo" title="Send a photo (not automatically moderated)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-                <textarea id="message-input" rows="1" maxlength="1000" placeholder="Write something kind…" aria-label="Your message" disabled></textarea>
-                <button class="send-button" id="send-button" type="button" aria-label="Send message" title="Send message" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
-              </div>
-              <div class="composer-footer"><span>Be kind. No explicit photos. Images aren't scanned automatically.</span><span id="character-count">0 / 1000</span></div>
-            </div>
-          </section>
-          <aside class="right-rail">
-            <div class="rail-top"><span class="rail-label">A NOTE FROM MITRA</span><svg class="rail-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.2 7.1L21 12l-6.8 2.9L12 22l-2.2-7.1L3 12l6.8-2.9L12 2Z"/></svg></div>
-            <div class="quote-card"><span class="quote-mark">“</span><p>The best conversations aren't planned. They're found.</p><span class="quote-credit">A little MITRA wisdom</span></div>
-            <div class="rail-divider"></div>
-            <div class="rail-label">QUICK ACTIONS</div>
-            <button class="rail-action" id="rail-match-button" type="button"><span class="rail-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><span><strong>Meet someone new</strong><small>Start a random chat</small></span><span class="rail-chevron">›</span></button>
-            <button class="rail-action" id="rail-room-button" type="button"><span class="rail-action-icon lilac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg></span><span><strong>Create a private room</strong><small>Invite with a link</small></span><span class="rail-chevron">›</span></button>
-            <div class="rail-divider"></div>
-            <div class="safety-mini" id="safety"><span>✦</span><p><strong>Your safety matters.</strong><br>Report, block, or leave any conversation that doesn't feel right.</p></div>
-          </aside>
-        </div>
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </section>
 
       <section class="steps-section" id="how-it-works">
@@ -166,13 +98,36 @@
         <div class="safety-points"><div><span>01</span> Keep personal details private</div><div><span>02</span> Treat the other person with respect</div><div><span>03</span> Leave, block, or report when needed</div><div><span>04</span> Age groups are self-reported, not verified</div></div>
       </section>
 
+      <section class="rules-section" id="rules-and-regulations" aria-labelledby="rules-heading">
+        <div class="rules-header">
+          <span class="eyebrow">Community guidelines</span>
+          <h2 id="rules-heading">Rules &amp; <span>Regulations</span></h2>
+          <p>Please read and follow these 15 guidelines before starting a conversation on MITRA.</p>
+        </div>
+        <ol class="rules-list">
+          <li><span>01</span>You must be at least 16 years old to enter and use MITRA.</li>
+          <li><span>02</span>Select your age group (16–17 or 18+) honestly; age groups are self-reported, not verified.</li>
+          <li><span>03</span>Never share your real full name, phone number, address, email, or social media handles.</li>
+          <li><span>04</span>Do not ask other people for personal, financial, or identifying details.</li>
+          <li><span>05</span>Treat everyone with kindness and respect; harassment, hate speech, and bullying are prohibited.</li>
+          <li><span>06</span>Sexual, explicit, or inappropriate messages and photos are strictly not allowed.</li>
+          <li><span>07</span>Shared photos are not automatically scanned; report or block anyone sending unsafe content.</li>
+          <li><span>08</span>Recipients can save or screenshot messages and photos even though MITRA does not store them.</li>
+          <li><span>09</span>Do not send spam, scams, promotional links, or automated messages.</li>
+          <li><span>10</span>Choose a respectful nickname (2–20 characters) and do not impersonate staff or others.</li>
+          <li><span>11</span>Keep private room invite links confidential; do not post one-time links publicly.</li>
+          <li><span>12</span>Public group chats hold up to 8 members and close automatically when everyone leaves.</li>
+          <li><span>13</span>Blocking a user prevents future 1-on-1 matches and keeps you out of shared groups with them.</li>
+          <li><span>14</span>Use the report tool responsibly; submitting false or abusive reports is not permitted.</li>
+          <li><span>15</span>Confirmed serious violations may lead to a temporary restriction or removal from MITRA.</li>
+        </ol>
+      </section>
+
       <section class="closing-cta"><div class="closing-star">✳</div><h2>Someone out there<br>is glad you said hello.</h2><a href="#home" class="primary-button">Start a conversation <span aria-hidden="true">→</span></a></section>
     </main>
 
     <footer><a class="brand footer-brand" href="/" aria-label="MITRA home"><img class="brand-logo" src="/images/mitra-logo.png" alt="MITRA — Meet. Chat. Connect."></a><button class="footer-admin-link" id="admin-open" type="button">Moderation</button><span>Made for good conversations. © 2026 MITRA</span></footer>
 
-    <dialog class="modal" id="report-modal"><form method="dialog" id="report-form"><button class="modal-close" aria-label="Close">×</button><span class="eyebrow">Help keep MITRA safe</span><h2>Report this conversation</h2><p>Your report is private and will be reviewed. Shared photos aren't stored, so reports include only a photo-sharing marker.</p><label for="report-reason">What happened?</label><select id="report-reason" required><option value="" selected disabled>Choose a reason</option><option value="harassment">Harassment or bullying</option><option value="sexual-content">Sexual or explicit content</option><option value="spam">Spam or scams</option><option value="other">Something else</option></select><button class="primary-button" id="submit-report" type="submit">Send private report</button></form></dialog>
-    <dialog class="modal" id="invite-modal"><form method="dialog"><button class="modal-close" aria-label="Close">×</button><span class="eyebrow">A little more private</span><h2>Your room is ready</h2><p>Share this one-time invite link with one person in your age group.</p><div class="invite-link-row"><input id="invite-link" readonly aria-label="Invite link"><button class="copy-button" id="copy-invite" type="button">Copy</button></div><p class="modal-footnote">Rooms are temporary and close when everyone leaves. Don't share this link publicly.</p></form></dialog>
     <dialog class="modal" id="admin-modal"><form id="admin-form"><button class="modal-close" type="button" id="admin-close">×</button><span class="eyebrow">MITRA staff</span><h2>Moderation dashboard</h2><p>Enter the server-side admin token to review reports.</p><label for="admin-token">Admin token</label><input id="admin-token" type="password" autocomplete="off" required><button class="primary-button" type="submit">Load reports</button><div id="admin-reports" class="admin-reports"></div></form></dialog>
     <div class="toast global-toast" id="global-toast" role="status" aria-live="polite"></div>
 
