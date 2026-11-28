@@ -1,6 +1,6 @@
 # MITRA
 
-MITRA is a nickname-based text chat: **Meet. Chat. Connect.** It uses HTML, CSS, vanilla JavaScript, Express, Socket.IO, and MongoDB. Chat messages and private-room membership are kept in memory only; reports, blocks, and temporary restrictions are stored in MongoDB.
+MITRA is a nickname-based text chat: **Meet. Chat. Connect.** It uses HTML, CSS, vanilla JavaScript, Express, Socket.IO, and MongoDB. Chat messages and room membership are kept in memory only; reports, blocks, and temporary restrictions are stored in MongoDB.
 
 ## Requirements
 
@@ -26,8 +26,11 @@ The server intentionally refuses to start without MongoDB and an admin token; it
 
 ## Features
 
-- Nickname-only entry, age-group queues, random text matching, and temporary two-person invite rooms
-- Real-time messages, emoji insertion, typing status, online counts, blocking, and reporting
+- Nickname, age-group, and gender-choice entry followed by a choice of one-to-one matching or public group chats; gender is displayed in chats, not used for matching
+- Public group directory with create/join actions, selected-age-group filtering, an eight-member cap, and automatic removal when empty
+- Age-group queues, random text matching, and temporary two-person invite rooms
+- Real-time messages, emoji insertion, six curated built-in stickers, limited member photo sharing, typing status, online counts, blocking, and reporting
+- Group members can select a specific person to report or block; blocking leaves the group and prevents joining groups together
 - MongoDB-backed blocks, reports, and one-hour restrictions after a moderator confirms a serious report
 - Admin report review at the “Moderation” link; the admin token is sent to the server for each request and is not stored by the page
 - Light/dark theme preference and responsive layout
@@ -36,11 +39,15 @@ The server intentionally refuses to start without MongoDB and an admin token; it
 
 ## Safety and privacy limits
 
-The age group is self-reported, not verified. MITRA only matches users who selected the same age group; this is not reliable age verification and cannot guarantee that adults and minors are separated. Do not present it as verified age assurance. The application does not collect birthdays, email addresses, or phone numbers.
+The age group and gender choice are self-selected, not verified. The chosen gender label is shared beside a user's nickname in private and group chats, kept only in active server memory, and not used for matching or stored as a profile. MITRA only matches users who selected the same age group; this is not reliable age verification and cannot guarantee that adults and minors are separated. Do not present it as verified age assurance. The application does not collect birthdays, email addresses, or phone numbers.
 
 Text moderation is a small best-effort filter, not comprehensive content detection. Reports are stored for moderator review; users are not automatically restricted just because a report is submitted. A moderator must confirm a serious report to apply the one-hour restriction. Have a real moderation process and safeguarding plan before making the service available to the public, especially to minors.
 
-Chat contents are not saved as chat history. When someone reports a conversation, the report stores the most recent message sent in that room as limited review context. Blocking is stored against a random browser session identifier; clearing local browser storage creates a new identifier and can evade a block. This anonymous setup is not account authentication.
+Sticker sharing is limited to the six MITRA-provided illustrations. Members may also send one JPEG, PNG, or WebP photo at a time (up to 2 MB and 16 megapixels). The server re-encodes photos to WebP, removes embedded metadata, limits the delivered image to 1280 pixels and 400 KB, and relays it only to the current chat partner. Images are processed in memory and are not saved by MITRA. Animated images and external image links are not supported.
+
+Photo uploads are not automatically scanned for explicit or abusive content. The send prompt prohibits sexual or explicit images and reminds users that recipients can save or screenshot photos. A report of a photo records only a `[Photo shared; image not stored]` marker; moderators cannot review the actual image. Since age groups are self-reported and not verified, these safeguards are not sufficient age assurance or image moderation. Do not treat photo sharing as safe for a public service or for minors without adding effective image moderation and safeguarding processes.
+
+Chat contents and public group membership are not saved as chat history; active rooms live only in the current server process and disappear when empty or when the process restarts. When someone reports a conversation, the report stores the most recent message or a photo-sharing marker from that room as limited review context. Blocking is stored against a random browser session identifier; clearing local browser storage creates a new identifier and can evade a block. This anonymous setup is not account authentication.
 
 ## Deployment
 

@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 
 const MESSAGE_WINDOW_MS = 10_000;
 const MESSAGE_LIMIT = 6;
+const MAX_GROUP_MEMBERS = 8;
 
 function createRoomCode() {
   return crypto.randomBytes(9).toString("base64url");
@@ -15,4 +16,4 @@ function isRateLimited(timestamps, now = Date.now(), limit = MESSAGE_LIMIT, wind
   return false;
 }
 
-module.exports = { createRoomCode, isRateLimited, MESSAGE_WINDOW_MS, MESSAGE_LIMIT };
+module.exports = { createRoomCode, isRateLimited, MESSAGE_WINDOW_MS, MESSAGE_LIMIT, MAX_GROUP_MEMBERS };

@@ -12,17 +12,21 @@ const Block = require("./src/models/Block");
 const Report = require("./src/models/Report");
 const Restriction = require("./src/models/Restriction");
 const { checkMessage, isSeriousViolation } = require("./src/safety");
-const { createRoomCode, isRateLimited } = require("./src/chat");
-const { isValidInviteCode, validateEntry } = require("./src/validation");
+const { createRoomCode, isRateLimited, MAX_GROUP_MEMBERS } = require("./src/chat");
+const { getSticker } = require("./src/stickers");
+const { isValidInviteCode, isValidStickerId, validateEntry, validateGroupName } = require("./src/validation");
+const { MAX_SHARED_IMAGE_BYTES, InvalidSharedImageError, sanitizeSharedImage } = require("./src/images");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 1e5 });
+const io = new Server(server, { maxHttpBufferSize: MAX_SHARED_IMAGE_BYTES + 64 * 1024 });
 const port = Number(process.env.PORT) || 3000;
 const activeUsers = new Map();
 const waitingUsers = new Map([["16-17", []], ["18+", []]]);
 const privateRooms = new Map();
+const groupRooms = new Map();
 const matchingGroups = new Set();
+const MAX_PUBLIC_GROUPS_PER_COHORT = 50;
 const adminToken = process.env.ADMIN_TOKEN || "";
 
 app.disable("x-powered-by");
@@ -144,9 +148,70 @@ function leaveQueue(user) {
   if (index !== -1) queue.splice(index, 1);
 }
 
+function getChatRoom(roomId) {
+  return privateRooms.get(roomId) || groupRooms.get(roomId);
+}
+
+function getGroupMembers(room) {
+  return [...room.members].map((socketId) => {
+    const memberSocket = io.sockets.sockets.get(socketId);
+    const member = memberSocket && memberSocket.data.user;
+    return member ? { key: room.memberKeys.get(socketId), nickname: member.nickname, gender: member.gender } : null;
+  }).filter(Boolean);
+}
+
+function getGroupState(room, socketId) {
+  return {
+    id: room.id,
+    name: room.name,
+    capacity: MAX_GROUP_MEMBERS,
+    members: getGroupMembers(room),
+    memberKey: room.memberKeys.get(socketId)
+  };
+}
+
+function emitGroupState(room) {
+  for (const socketId of room.members) {
+    const memberSocket = io.sockets.sockets.get(socketId);
+    if (memberSocket) memberSocket.emit("group-state", getGroupState(room, socketId));
+  }
+}
+
+function getPublicGroups(ageGroup) {
+  return [...groupRooms.values()]
+    .filter((room) => room.ageGroup === ageGroup)
+    .map((room) => ({
+      id: room.id,
+      name: room.name,
+      count: room.members.size + room.pendingMembers.size,
+      capacity: MAX_GROUP_MEMBERS
+    }))
+    .sort((first, second) => first.name.localeCompare(second.name));
+}
+
+function publishPublicGroups(ageGroup) {
+  io.to(`cohort:${ageGroup}`).emit("group-list-update", { groups: getPublicGroups(ageGroup) });
+}
+
 function endChat(user, notify = true) {
   if (!user || !user.chat) return;
   const roomId = user.chat.roomId;
+  const group = groupRooms.get(roomId);
+  if (group) {
+    const memberSocketId = user.socket.id;
+    group.members.delete(memberSocketId);
+    group.memberKeys.delete(memberSocketId);
+    user.chat = null;
+    user.socket.leave(roomId);
+    if (notify) user.socket.to(roomId).emit("group-member-left", { nickname: user.nickname });
+    if (group.members.size === 0 && group.pendingMembers.size === 0) {
+      groupRooms.delete(roomId);
+    } else {
+      emitGroupState(group);
+    }
+    publishPublicGroups(group.ageGroup);
+    return;
+  }
   const room = privateRooms.get(roomId);
   const partner = room && [...room.members]
     .map((socketId) => io.sockets.sockets.get(socketId))
@@ -209,8 +274,8 @@ async function matchUsers(ageGroup) {
       firstSocket.data.user.chat = { roomId, peerId: secondSocket.data.user.id };
       secondSocket.data.user.chat = { roomId, peerId: firstSocket.data.user.id };
       await Promise.all([firstSocket.join(roomId), secondSocket.join(roomId)]);
-      firstSocket.emit("matched", { nickname: secondSocket.data.user.nickname });
-      secondSocket.emit("matched", { nickname: firstSocket.data.user.nickname });
+      firstSocket.emit("matched", { nickname: secondSocket.data.user.nickname, gender: secondSocket.data.user.gender });
+      secondSocket.emit("matched", { nickname: firstSocket.data.user.nickname, gender: firstSocket.data.user.gender });
     }
   } finally {
     matchingGroups.delete(ageGroup);
@@ -224,7 +289,7 @@ io.on("connection", (socket) => {
     if (result.error) return callback?.({ error: result.error });
 
     try {
-      const { nickname, sessionId, ageGroup } = result.value;
+      const { nickname, sessionId, ageGroup, gender } = result.value;
       const existing = activeUsers.get(sessionId);
       if (existing) return callback?.({ error: "This session is already connected elsewhere." });
       const restriction = await Restriction.findOne({ userId: sessionId, expiresAt: { $gt: new Date() } }).lean();
@@ -232,7 +297,7 @@ io.on("connection", (socket) => {
         return callback?.({ error: `Access is restricted until ${restriction.expiresAt.toISOString()}.` });
       }
 
-      const user = { id: sessionId, nickname, ageGroup, socket, chat: null, messageTimes: [] };
+      const user = { id: sessionId, nickname, ageGroup, gender, socket, chat: null, messageTimes: [] };
       socket.data.user = user;
       activeUsers.set(sessionId, user);
       socket.join(`cohort:${ageGroup}`);
@@ -242,6 +307,135 @@ io.on("connection", (socket) => {
       console.error("Could not start user session:", error.message);
       callback?.({ error: "Could not start your session. Please try again." });
     }
+  });
+
+  socket.on("list-groups", (callback) => {
+    const user = socket.data.user;
+    if (!user) return callback?.({ error: "Enter a nickname first." });
+    callback?.({ groups: getPublicGroups(user.ageGroup) });
+  });
+
+  socket.on("create-group", async (value, callback) => {
+    const user = socket.data.user;
+    const reject = (message) => {
+      if (callback) callback({ error: message });
+      else socket.emit("chat-error", { message });
+    };
+    if (!user) return reject("Enter a nickname before creating a group.");
+    const result = validateGroupName(value);
+    if (result.error) return reject(result.error);
+    const checkedName = checkMessage(result.value);
+    if (!checkedName.ok) return reject(checkedName.error);
+    user.roomCreationTimes = user.roomCreationTimes || [];
+    if (isRateLimited(user.roomCreationTimes, Date.now(), 4, 60_000)) {
+      return reject("Please wait a minute before creating another room.");
+    }
+    if ([...groupRooms.values()].filter((room) => room.ageGroup === user.ageGroup).length >= MAX_PUBLIC_GROUPS_PER_COHORT) {
+      return reject("There are too many active groups right now. Try again later.");
+    }
+
+    if (user.chat) endChat(user);
+    leaveQueue(user);
+    const roomId = `group-${crypto.randomUUID()}`;
+    const room = {
+      id: roomId,
+      mode: "group",
+      name: checkedName.text,
+      ageGroup: user.ageGroup,
+      members: new Set([socket.id]),
+      memberKeys: new Map([[socket.id, crypto.randomBytes(9).toString("base64url")]]),
+      pendingMembers: new Map(),
+      lastMessageByUser: new Map()
+    };
+    groupRooms.set(roomId, room);
+    user.chat = { roomId, peerId: null, mode: "group" };
+    try {
+      await socket.join(roomId);
+      const state = getGroupState(room, socket.id);
+      callback?.({ ok: true, group: state });
+      emitGroupState(room);
+      publishPublicGroups(user.ageGroup);
+    } catch (error) {
+      groupRooms.delete(roomId);
+      room.members.clear();
+      room.memberKeys.clear();
+      user.chat = null;
+      console.error("Could not create public group:", error.message);
+      reject("Could not create this group. Please try again.");
+    }
+  });
+
+  socket.on("join-group", async (roomId, callback) => {
+    const user = socket.data.user;
+    const reject = (message) => {
+      if (callback) callback({ error: message });
+      else socket.emit("chat-error", { message });
+    };
+    if (!user) return reject("Enter a nickname before joining a group.");
+    if (typeof roomId !== "string" || roomId.length > 80) return reject("That group is not available.");
+    const room = groupRooms.get(roomId);
+    if (!room || room.ageGroup !== user.ageGroup) return reject("That group is not available in your age group.");
+    if (room.members.has(socket.id)) {
+      return callback?.({ ok: true, group: getGroupState(room, socket.id) });
+    }
+    if (room.members.size + room.pendingMembers.size >= MAX_GROUP_MEMBERS) {
+      return reject("This group is full.");
+    }
+    user.groupJoinTimes = user.groupJoinTimes || [];
+    if (isRateLimited(user.groupJoinTimes, Date.now(), 12, 60_000)) {
+      return reject("Please wait before joining another group.");
+    }
+
+    room.pendingMembers.set(socket.id, user);
+    let joined = false;
+    try {
+      const participantIds = [...room.members, ...room.pendingMembers.keys()]
+        .filter((memberSocketId) => memberSocketId !== socket.id);
+      const blocked = await Promise.all(participantIds.map(async (memberSocketId) => {
+        const memberSocket = io.sockets.sockets.get(memberSocketId);
+        const member = memberSocket && memberSocket.data.user;
+        return member ? areBlocked(user.id, member.id) : false;
+      }));
+      if (blocked.some(Boolean)) return reject("You cannot join a group with someone you have blocked.");
+      if (groupRooms.get(room.id) !== room || !socket.connected || socket.data.user !== user) {
+        return reject("That group is no longer available.");
+      }
+      if (room.members.size + room.pendingMembers.size > MAX_GROUP_MEMBERS) {
+        return reject("This group is full.");
+      }
+
+      if (user.chat) endChat(user);
+      leaveQueue(user);
+      room.pendingMembers.delete(socket.id);
+      room.members.add(socket.id);
+      room.memberKeys.set(socket.id, crypto.randomBytes(9).toString("base64url"));
+      user.chat = { roomId: room.id, peerId: null, mode: "group" };
+      await socket.join(room.id);
+      joined = true;
+      callback?.({ ok: true, group: getGroupState(room, socket.id) });
+      socket.to(room.id).emit("group-member-joined", { nickname: user.nickname, gender: user.gender });
+      emitGroupState(room);
+      publishPublicGroups(room.ageGroup);
+    } catch (error) {
+      if (user.chat && user.chat.roomId === room.id) endChat(user, false);
+      console.error("Could not join public group:", error.message);
+      reject("Could not join this group. Please try again.");
+    } finally {
+      room.pendingMembers.delete(socket.id);
+      if (!joined && room.members.size === 0 && room.pendingMembers.size === 0 && groupRooms.get(room.id) === room) {
+        groupRooms.delete(room.id);
+        publishPublicGroups(room.ageGroup);
+      }
+    }
+  });
+
+  socket.on("leave-group", (callback) => {
+    const user = socket.data.user;
+    if (!user || !user.chat || user.chat.mode !== "group") {
+      return callback?.({ error: "You are not in a group chat." });
+    }
+    endChat(user);
+    callback?.({ ok: true });
   });
 
   socket.on("find-match", async () => {
@@ -320,8 +514,8 @@ io.on("connection", (socket) => {
       user.chat = { roomId: room.id, peerId: ownerSocket.data.user.id };
       ownerSocket.data.user.chat = { roomId: room.id, peerId: user.id };
       await socket.join(room.id);
-      socket.emit("matched", { nickname: ownerSocket.data.user.nickname });
-      ownerSocket.emit("matched", { nickname: user.nickname });
+      socket.emit("matched", { nickname: ownerSocket.data.user.nickname, gender: ownerSocket.data.user.gender });
+      ownerSocket.emit("matched", { nickname: user.nickname, gender: user.gender });
     } catch (error) {
       console.error("Could not join private room:", error.message);
       socket.emit("chat-error", { message: "Could not join this room. Please try again." });
@@ -338,15 +532,77 @@ io.on("connection", (socket) => {
     if (isRateLimited(user.messageTimes)) return reject("Slow down a little before sending another message.");
     const checked = checkMessage(value);
     if (!checked.ok) return reject(checked.error);
-    const room = privateRooms.get(user.chat.roomId);
-    if (!room) return reject("This chat has ended.");
+    const room = getChatRoom(user.chat.roomId);
+    if (!room || !room.members.has(socket.id)) return reject("This chat has ended.");
     room.lastMessageByUser.set(user.id, checked.text);
-    socket.to(room.id).emit("message", {
+    const message = {
       nickname: user.nickname,
+      gender: user.gender,
       text: checked.text,
       time: new Date().toISOString()
-    });
+    };
+    if (room.mode === "group") message.memberKey = room.memberKeys.get(socket.id);
+    socket.to(room.id).emit("message", message);
     callback?.({ ok: true });
+  });
+
+  socket.on("sticker", (stickerId, callback) => {
+    const user = socket.data.user;
+    const reject = (message) => {
+      if (callback) callback({ error: message });
+      else socket.emit("chat-error", { message });
+    };
+    if (!user || !user.chat) return reject("Join a chat before sending a sticker.");
+    if (isRateLimited(user.messageTimes)) return reject("Slow down a little before sending another sticker.");
+    if (!isValidStickerId(stickerId)) return reject("That sticker is not available.");
+    const room = getChatRoom(user.chat.roomId);
+    if (!room || !room.members.has(socket.id)) return reject("This chat has ended.");
+
+    const sticker = getSticker(stickerId);
+    room.lastMessageByUser.set(user.id, `[Sticker: ${sticker.label}]`);
+    const payload = {
+      nickname: user.nickname,
+      gender: user.gender,
+      stickerId: sticker.id,
+      time: new Date().toISOString()
+    };
+    if (room.mode === "group") payload.memberKey = room.memberKeys.get(socket.id);
+    socket.to(room.id).emit("sticker", payload);
+    callback?.({ ok: true });
+  });
+
+  socket.on("photo", async (image, callback) => {
+    const user = socket.data.user;
+    const reject = (message) => {
+      if (callback) callback({ error: message });
+      else socket.emit("chat-error", { message });
+    };
+    if (!user || !user.chat) return reject("Join a chat before sending a photo.");
+    if (isRateLimited(user.messageTimes)) return reject("Slow down a little before sending another photo.");
+    const room = getChatRoom(user.chat.roomId);
+    if (!room || !room.members.has(socket.id)) return reject("This chat has ended.");
+
+    try {
+      const imageDataUrl = await sanitizeSharedImage(image);
+      if (!user.chat || user.chat.roomId !== room.id || getChatRoom(room.id) !== room || !room.members.has(socket.id)) {
+        return reject("This chat has ended.");
+      }
+
+      room.lastMessageByUser.set(user.id, "[Photo shared; image not stored]");
+      const payload = {
+        nickname: user.nickname,
+        gender: user.gender,
+        imageDataUrl,
+        time: new Date().toISOString()
+      };
+      if (room.mode === "group") payload.memberKey = room.memberKeys.get(socket.id);
+      socket.to(room.id).emit("photo", payload);
+      callback?.({ ok: true, imageDataUrl });
+    } catch (error) {
+      if (error instanceof InvalidSharedImageError) return reject(error.message);
+      console.error("Could not process shared photo:", error.message);
+      reject("Could not process this photo. Please try another image.");
+    }
   });
 
   socket.on("typing", () => {
@@ -359,30 +615,44 @@ io.on("connection", (socket) => {
     if (user && user.chat) socket.to(user.chat.roomId).emit("stop-typing");
   });
 
-  socket.on("block-peer", async (callback) => {
-    const user = socket.data.user;
-    if (!user || !user.chat || !user.chat.peerId) {
-      return callback?.({ error: "There is no chat partner to block." });
+  socket.on("block-peer", async (targetKey, callback) => {
+    if (typeof targetKey === "function") {
+      callback = targetKey;
+      targetKey = "";
     }
+    const user = socket.data.user;
+    if (!user || !user.chat) return callback?.({ error: "There is no chat partner to block." });
+    let targetId = user.chat.peerId;
+    const group = groupRooms.get(user.chat.roomId);
+    if (group) {
+      const targetSocketId = [...group.memberKeys.entries()]
+        .find(([memberSocketId, key]) => key === targetKey && memberSocketId !== socket.id)?.[0];
+      const targetSocket = targetSocketId && io.sockets.sockets.get(targetSocketId);
+      if (!targetSocket || !targetSocket.data.user) {
+        return callback?.({ error: "Choose an available group member to block." });
+      }
+      targetId = targetSocket.data.user.id;
+    }
+    if (!targetId) return callback?.({ error: "There is no chat partner to block." });
     try {
       await Block.updateOne(
-        { blockerId: user.id, blockedId: user.chat.peerId },
-        { $setOnInsert: { blockerId: user.id, blockedId: user.chat.peerId } },
+        { blockerId: user.id, blockedId: targetId },
+        { $setOnInsert: { blockerId: user.id, blockedId: targetId } },
         { upsert: true }
       );
       endChat(user);
-      callback?.({ ok: true });
+      callback?.({ ok: true, leftGroup: Boolean(group) });
     } catch (error) {
       console.error("Could not block user:", error.message);
       callback?.({ error: "Could not save your block. Please try again." });
     }
   });
 
-  socket.on("report-peer", async (reason, callback) => {
+  socket.on("report-peer", async (payload, callback) => {
     const user = socket.data.user;
-    if (!user || !user.chat || !user.chat.peerId) {
-      return callback?.({ error: "There is no chat partner to report." });
-    }
+    if (!user || !user.chat) return callback?.({ error: "There is no chat partner to report." });
+    const reason = typeof payload === "string" ? payload : payload?.reason;
+    const targetKey = typeof payload === "object" && payload ? payload.targetKey : "";
     if (!["harassment", "sexual-content", "spam", "other"].includes(reason)) {
       return callback?.({ error: "Choose a valid report reason." });
     }
@@ -390,16 +660,26 @@ io.on("connection", (socket) => {
     if (isRateLimited(user.reportTimes, Date.now(), 3, 60_000)) {
       return callback?.({ error: "Please wait a minute before submitting another report." });
     }
-    const target = activeUsers.get(user.chat.peerId);
+    const group = groupRooms.get(user.chat.roomId);
+    let targetId = user.chat.peerId;
+    if (group) {
+      const targetSocketId = [...group.memberKeys.entries()]
+        .find(([memberSocketId, key]) => key === targetKey && memberSocketId !== socket.id)?.[0];
+      const targetSocket = targetSocketId && io.sockets.sockets.get(targetSocketId);
+      targetId = targetSocket && targetSocket.data.user && targetSocket.data.user.id;
+    }
+    if (!targetId) return callback?.({ error: "Choose an available chat member to report." });
+    const target = activeUsers.get(targetId);
     if (!target) return callback?.({ error: "This chat partner is no longer available." });
     try {
+      const room = getChatRoom(user.chat.roomId);
       await Report.create({
         reporterId: user.id,
         reporterNickname: user.nickname,
         targetId: target.id,
         targetNickname: target.nickname,
         reason,
-        message: privateRooms.get(user.chat.roomId)?.lastMessageByUser.get(target.id) || ""
+        message: room?.lastMessageByUser.get(target.id) || ""
       });
       callback?.({ ok: true });
     } catch (error) {
