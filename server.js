@@ -227,6 +227,7 @@ function endChat(user, notify = true) {
     if (partner) room.members.delete(partner.id);
     privateRooms.delete(roomId);
   }
+  user.socket.leave(roomId);
   user.chat = null;
 }
 
@@ -688,7 +689,10 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("leave-chat", () => endChat(socket.data.user));
+  socket.on("leave-chat", (callback) => {
+    endChat(socket.data.user);
+    callback?.({ ok: true });
+  });
 
   socket.on("exit-session", () => {
     const user = socket.data.user;

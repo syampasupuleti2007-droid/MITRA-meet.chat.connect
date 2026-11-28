@@ -115,6 +115,7 @@
               <div><div class="conversation-title"><span class="online-indicator"></span><h2 id="conversation-title">Your conversation</h2><span class="gender-badge header-gender" id="peer-gender" hidden></span></div><p id="conversation-subtitle">A new connection is just around the corner.</p></div>
               <div class="conversation-tools">
                 <button class="tool-button" id="invite-button" type="button" title="Create a private room"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg><span>Invite</span></button>
+                <button class="tool-button end-chat-button" id="end-chat-button" type="button" aria-label="End chat" title="End this chat" hidden><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>End chat</span></button>
                 <button class="tool-button group-leave-button" id="group-leave-button" type="button" title="Leave this group" hidden><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Leave group</span></button>
                 <button class="tool-button report-button" id="report-button" type="button" title="Report this user" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5"/><path d="M5 6c5-4 9 4 14 0v9c-5 4-9-4-14 0"/></svg><span>Report</span></button>
                 <button class="tool-button block-button" id="block-button" type="button" title="Block this user" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span>Block</span></button>
@@ -127,16 +128,9 @@
             </div>
             <div class="typing-indicator" id="typing-indicator" aria-live="polite" hidden><span class="typing-dots"><i></i><i></i><i></i></span><span id="typing-label">Someone is typing</span></div>
             <div class="composer-wrap">
-              <div class="sticker-picker" id="sticker-picker" role="dialog" aria-label="Choose a MITRA sticker" hidden>
-                <div class="sticker-picker-heading"><strong>Choose a sticker</strong><button class="sticker-picker-close" id="sticker-picker-close" type="button" aria-label="Close stickers">×</button></div>
-                <div class="sticker-grid" id="sticker-grid"></div>
-                <p>MITRA stickers and member photos. Photos are not scanned automatically.</p>
-              </div>
               <div class="composer">
-                <button class="emoji-button" id="emoji-button" type="button" aria-label="Add an emoji" title="Add an emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
                 <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
                 <button class="photo-button" id="photo-button" type="button" aria-label="Choose a photo" title="Send a photo (not automatically moderated)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-                <button class="sticker-button" id="sticker-picker-button" type="button" aria-label="Send a sticker" aria-controls="sticker-picker" aria-expanded="false" title="Send a sticker" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.75h14A1.25 1.25 0 0 1 20.25 5v9L13 21.25H5A1.25 1.25 0 0 1 3.75 20V5A1.25 1.25 0 0 1 5 3.75Z"/><path d="m12 7 .9 2.3 2.4.2-1.8 1.6.6 2.4-2.1-1.3-2.1 1.3.6-2.4-1.8-1.6 2.4-.2Z"/></svg></button>
                 <textarea id="message-input" rows="1" maxlength="1000" placeholder="Write something kind…" aria-label="Your message" disabled></textarea>
                 <button class="send-button" id="send-button" type="button" aria-label="Send message" title="Send message" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
               </div>

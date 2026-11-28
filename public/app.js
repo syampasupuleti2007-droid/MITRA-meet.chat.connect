@@ -15,7 +15,6 @@
   const photoButton = $("#photo-button");
   const messages = $("#messages");
   const typingIndicator = $("#typing-indicator");
-  const stickerPicker = $("#sticker-picker");
   const reportModal = $("#report-modal");
   const inviteModal = $("#invite-modal");
   const sessionStorageKey = "mitra-session-id";
@@ -76,11 +75,6 @@
     toastTimer = window.setTimeout(() => element.classList.remove("visible"), duration);
   }
 
-  function hideStickerPicker() {
-    stickerPicker.hidden = true;
-    $("#sticker-picker-button").setAttribute("aria-expanded", "false");
-  }
-
   function escapeText(text) {
     return String(text).replace(/[&<>"']/g, (character) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -91,9 +85,10 @@
     messageInput.disabled = !enabled;
     $("#send-button").disabled = !enabled;
     photoButton.disabled = !enabled;
-    $("#sticker-picker-button").disabled = !enabled;
     const isGroup = Boolean(activeGroupRoomId);
     $("#invite-button").hidden = isGroup;
+    $("#end-chat-button").hidden = isGroup || !enabled;
+    $("#end-chat-button").disabled = isGroup || !enabled;
     $("#group-leave-button").hidden = !isGroup;
     $("#rail-room-button").hidden = isGroup;
     $("#group-member-tools").hidden = !isGroup;
@@ -101,7 +96,6 @@
     const canTargetMember = !isGroup || Boolean(groupMemberTarget.value);
     $("#report-button").disabled = !enabled || !canTargetMember;
     $("#block-button").disabled = !enabled || !canTargetMember;
-    if (!enabled) hideStickerPicker();
   }
 
   function clearConversation() {
@@ -344,6 +338,33 @@
     }
   }
 
+  function endCurrentChat() {
+    if (!matched || activeGroupRoomId) return;
+    conversationVersion += 1;
+    const endedPartner = partner || $("#peer-name").textContent;
+    socket.emit("stop-typing");
+    socket.emit("leave-chat");
+    matched = false;
+    partner = "";
+    typingIndicator.hidden = true;
+    setChatControls(false);
+    $("#peer-name").textContent = endedPartner;
+    $("#peer-status").textContent = "Chat ended";
+    $("#peer-avatar").textContent = endedPartner.slice(0, 1).toUpperCase();
+    $("#conversation-title").textContent = "Chat ended";
+    $("#conversation-subtitle").textContent = "You ended this conversation. You can meet someone new whenever you're ready.";
+    $("#chat-mode-label").textContent = "Chat ended";
+    addMessage({
+      sender: "MITRA",
+      text: "You ended the chat. You can start a new conversation whenever you're ready.",
+      time: new Date().toISOString(),
+      mine: false
+    });
+    toast("Chat ended.");
+    showWelcome();
+    messages.scrollTop = messages.scrollHeight;
+  }
+
   function onMatched(data) {
     conversationVersion += 1;
     activeGroupRoomId = "";
@@ -385,27 +406,6 @@
       $("#character-count").textContent = "0 / 1000";
       socket.emit("stop-typing");
     });
-  }
-
-  function sendSticker(stickerId) {
-    const sticker = STICKER_BY_ID.get(stickerId);
-    if (!sticker || $("#sticker-picker-button").disabled) return;
-
-    socket.emit("sticker", stickerId, (response) => {
-      if (response?.error) {
-        toast(response.error);
-        return;
-      }
-      addMessage({
-        sender: nickname,
-        gender,
-        text: sticker.label,
-        time: new Date().toISOString(),
-        mine: true,
-        stickerId
-      });
-    });
-    hideStickerPicker();
   }
 
   async function sendPhoto(file) {
@@ -472,28 +472,6 @@
       toast("Could not read this photo. Please choose another one.");
     }
   }
-
-  function buildStickerPicker() {
-    const grid = $("#sticker-grid");
-    STICKERS.forEach((sticker) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "sticker-choice";
-      button.setAttribute("aria-label", `Send ${sticker.label} sticker`);
-
-      const image = document.createElement("img");
-      image.src = `/stickers/${sticker.id}.svg`;
-      image.alt = "";
-
-      const label = document.createElement("span");
-      label.textContent = sticker.label;
-      button.append(image, label);
-      button.addEventListener("click", () => sendSticker(sticker.id));
-      grid.append(button);
-    });
-  }
-
-  buildStickerPicker();
 
   function enter(payload) {
     socket.emit("enter", payload, (response) => {
@@ -609,6 +587,7 @@
     const disconnectedName = partner || $("#peer-name").textContent;
     matched = false;
     partner = "";
+    typingIndicator.hidden = true;
     setChatControls(false);
     $("#peer-name").textContent = disconnectedName;
     $("#peer-status").textContent = "Disconnected";
@@ -683,6 +662,7 @@
     });
   });
   groupMemberTarget.addEventListener("change", () => setChatControls(matched));
+  $("#end-chat-button").addEventListener("click", endCurrentChat);
   $("#group-leave-button").addEventListener("click", leaveGroup);
 
   $("#find-match-button").addEventListener("click", findMatch);
@@ -706,27 +686,6 @@
     photoInput.value = "";
     if (file) sendPhoto(file);
   });
-  $("#sticker-picker-button").addEventListener("click", () => {
-    stickerPicker.hidden = !stickerPicker.hidden;
-    $("#sticker-picker-button").setAttribute("aria-expanded", String(!stickerPicker.hidden));
-    if (!stickerPicker.hidden) $("#sticker-picker-close").focus();
-  });
-  $("#sticker-picker-close").addEventListener("click", () => {
-    hideStickerPicker();
-    $("#sticker-picker-button").focus();
-  });
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!stickerPicker.hidden && !stickerPicker.contains(target) && !$("#sticker-picker-button").contains(target)) {
-      hideStickerPicker();
-    }
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !stickerPicker.hidden) {
-      hideStickerPicker();
-      $("#sticker-picker-button").focus();
-    }
-  });
   messageInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -739,14 +698,6 @@
     messageInput.style.height = `${Math.min(messageInput.scrollHeight, 120)}px`;
     if (messageInput.value.trim()) socket.emit("typing");
     else socket.emit("stop-typing");
-  });
-
-  $("#emoji-button").addEventListener("click", () => {
-    const start = messageInput.selectionStart;
-    const end = messageInput.selectionEnd;
-    messageInput.setRangeText(" 😊 ", start, end, "end");
-    messageInput.dispatchEvent(new Event("input"));
-    messageInput.focus();
   });
 
   $("#report-button").addEventListener("click", () => reportModal.showModal());
