@@ -18,6 +18,23 @@ const { isValidInviteCode, isValidStickerId, validateEntry, validateGroupName } 
 const { MAX_SHARED_IMAGE_BYTES, InvalidSharedImageError, sanitizeSharedImage } = require("./src/images");
 
 const app = express();
+app.use((req, res, next) => {
+  const allowedOrigins = [
+    "https://chat-mitra-admin.onrender.com",
+    "https://mitra-meet-chat-connect-1.onrender.com",
+    "http://localhost:3000"
+  ];
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-token");
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+  next();
+});
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: MAX_SHARED_IMAGE_BYTES + 64 * 1024 });
 const port = Number(process.env.PORT) || 3000;
@@ -28,7 +45,15 @@ const groupRooms = new Map();
 const matchingGroups = new Set();
 const MAX_PUBLIC_GROUPS_PER_COHORT = 50;
 const adminToken = process.env.ADMIN_TOKEN || "";
-
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, x-admin-token");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(express.json({ limit: "12kb" }));
@@ -722,7 +747,63 @@ io.on("connection", (socket) => {
     publicStatus(user.ageGroup);
   });
 });
+const ADMIN_SECRET = process.env.ADMIN_SECRET || "mitra-admin-2026";
 
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, x-admin-token");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(200);
+  next();
+});
+
+function verifyAdmin(req, res, next) {
+  const token = req.headers["x-admin-token"];
+  if (token !== ADMIN_SECRET) {
+    return res.status(401).json({ error: "Unauthorized admin access" });
+  }
+  next();
+}
+
+app.post("/api/admin/login", (req, res) => {
+  const { password } = req.body;
+  if (password === ADMIN_SECRET) {
+    return res.json({ success: true, token: ADMIN_SECRET });
+  }
+  res.status(401).json({ success: false, message: "Invalid admin password" });
+});
+
+app.get("/api/admin/overview", verifyAdmin, async (req, res) => {
+  try {
+    const reports = await Report.find().sort({ createdAt: -1 }).limit(50);
+    const restrictions = await Restriction.find().sort({ createdAt: -1 }).limit(50);
+    const blocks = await Block.find().sort({ createdAt: -1 }).limit(50);
+
+    res.json({
+      stats: {
+        totalReports: await Report.countDocuments(),
+        activeRestrictions: await Restriction.countDocuments(),
+        totalBlocks: await Block.countDocuments(),
+      },
+      reports,
+      restrictions,
+      blocks,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch moderation data" });
+  }
+});
+
+
+
+app.delete("/api/admin/restriction/:id", verifyAdmin, async (req, res) => {
+  try {
+    await Restriction.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to remove restriction" });
+  }
+});
 async function start() {
   if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is required. Copy .env.example to .env and configure MongoDB Atlas.");
   if (adminToken.length < 32) throw new Error("ADMIN_TOKEN must be at least 32 characters long.");

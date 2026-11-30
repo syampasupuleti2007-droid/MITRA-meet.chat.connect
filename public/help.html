@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#070b1d">
+    <meta name="theme-color" content="#0a0f24">
     <meta name="description" content="Help and FAQ for MITRA.">
     <title>MITRA — Help</title>
     <link rel="stylesheet" href="/styles.css">
@@ -22,22 +22,45 @@
         </button>
       </nav>
     </header>
-    <main class="page-main">
+
+    <main>
       <section class="help-section" id="help">
         <h2>Help &amp; FAQ</h2>
         <p>Welcome to MITRA! Below are answers to common questions and guidance on using the platform.</p>
+
         <h3>How do I start a conversation?</h3>
-        <p>Enter a nickname, select your age group and gender, then choose "Search person" or "Group chats" from the main page.</p>
+        <p>Enter a nickname, select your age group and gender, then choose "Search person" for a 1-on-1 chat or "Group chats" to join a public room.</p>
+
         <h3>What are the community guidelines?</h3>
-        <p>See the <a href="/index.html#rules-and-regulations">Rules &amp; Regulations</a> section for the full list of 15 guidelines.</p>
+        <p>See the <a href="/index.html#rules-and-regulations">Rules &amp; Regulations</a> section for the full list of 15 guidelines that keep MITRA safe.</p>
+
         <h3>How can I change my details?</h3>
-        <p>Click the "Change details" button on the mode selection screen or use the profile edit option after logging in.</p>
+        <p>Click the "Change details" button on the mode selection screen. This takes you back to the entry form where you can update your nickname, age group, or gender.</p>
+
         <h3>How does the theme toggle work?</h3>
-        <p>Use the moon/sun button in the top‑right corner to switch between light and dark mode. The preference is saved locally.</p>
+        <p>Use the sun/moon button in the top-right corner to switch between light and dark mode. Your preference is saved locally and applies to every page.</p>
+
+        <h3>How do I report or block someone?</h3>
+        <p>In any chat, use the Report or Block buttons in the conversation header. Reports are private and reviewed by our moderation team.</p>
+
         <h3>Who can I contact for support?</h3>
         <p>If you encounter any issues, please reach out via the feedback link in the app or email <a href="mailto:support@mitra.chat">support@mitra.chat</a>.</p>
       </section>
     </main>
-    <script src="/app.js" defer></script>
+
+    <footer><a class="brand footer-brand" href="/" aria-label="MITRA home"><img class="brand-logo" src="/images/mitra-logo.png" alt="MITRA — Meet. Chat. Connect."></a><span>Made for good conversations. © 2026 MITRA</span></footer>
+
+    <script>
+      // Standalone theme toggle for help page
+      const theme = localStorage.getItem("mitra-theme") || "dark";
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0a0f24" : "#f0f2ff";
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#0a0f24" : "#f0f2ff";
+        localStorage.setItem("mitra-theme", next);
+      });
+    </script>
   </body>
 </html>

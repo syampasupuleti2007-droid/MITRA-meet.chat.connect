@@ -154,11 +154,11 @@
 
   const theme = localStorage.getItem("mitra-theme") || "dark";
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#070b1d" : "#f4f6ff";
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0a0f24" : "#f0f2ff";
   $("#theme-toggle").addEventListener("click", () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
-    document.querySelector('meta[name="theme-color"]').content = nextTheme === "dark" ? "#070b1d" : "#f4f6ff";
+    document.querySelector('meta[name="theme-color"]').content = nextTheme === "dark" ? "#0a0f24" : "#f0f2ff";
     localStorage.setItem("mitra-theme", nextTheme);
   });
 

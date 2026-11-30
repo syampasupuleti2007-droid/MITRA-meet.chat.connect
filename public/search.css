@@ -1,44 +1,48 @@
 :root {
   color-scheme: dark;
-  --page: #070b1d;
-  --surface: #0e1530;
-  --surface-raised: #131d3b;
-  --surface-soft: #182345;
-  --ink: #f5f7ff;
-  --muted: #a4afd2;
-  --faint: #7180aa;
-  --line: rgba(157, 176, 255, .16);
-  --cyan: #31d9ff;
-  --purple: #9162ff;
-  --pink: #ec54d8;
-  --green: #63e4b1;
-  --green-wash: rgba(74, 226, 180, .11);
-  --lilac: rgba(154, 111, 255, .16);
-  --mint: rgba(78, 223, 180, .13);
-  --shadow: 0 24px 80px rgba(0, 0, 0, .4);
-  --glow: 0 0 40px rgba(72, 104, 255, .16);
-  font-family: "Aptos", "Segoe UI", sans-serif;
+  --page: #0a0f24;
+  --surface: #111833;
+  --surface-raised: #162040;
+  --surface-soft: #1c294d;
+  --ink: #f0f2ff;
+  --ink-secondary: #d0d5ef;
+  --muted: #b0b8da;
+  --faint: #8995bb;
+  --line: rgba(160, 180, 255, .14);
+  --cyan: #38e0ff;
+  --purple: #a070ff;
+  --pink: #f060d8;
+  --green: #5ee8b4;
+  --red: #ff7a90;
+  --green-wash: rgba(94, 232, 180, .1);
+  --lilac: rgba(160, 112, 255, .14);
+  --mint: rgba(94, 232, 180, .1);
+  --shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  --glow: 0 0 40px rgba(72, 104, 255, .12);
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: #f4f6ff;
+  --page: #f0f2ff;
   --surface: #ffffff;
-  --surface-raised: #f9faff;
-  --surface-soft: #edf1ff;
-  --ink: #121a37;
-  --muted: #596584;
-  --faint: #667392;
-  --line: rgba(53, 75, 141, .15);
-  --cyan: #078bad;
-  --purple: #7650dc;
-  --pink: #c83eaa;
-  --green: #128b68;
-  --green-wash: rgba(28, 161, 120, .1);
-  --lilac: rgba(125, 86, 220, .12);
-  --mint: rgba(37, 166, 125, .1);
-  --shadow: 0 24px 80px rgba(45, 59, 115, .12);
-  --glow: 0 0 40px rgba(88, 104, 200, .1);
+  --surface-raised: #f5f7ff;
+  --surface-soft: #e8ecff;
+  --ink: #101830;
+  --ink-secondary: #2a3358;
+  --muted: #5c6480;
+  --faint: #7a839e;
+  --line: rgba(50, 70, 140, .12);
+  --cyan: #0690b8;
+  --purple: #6e48d0;
+  --pink: #c035a0;
+  --green: #0f8a68;
+  --red: #c0405c;
+  --green-wash: rgba(15, 138, 104, .08);
+  --lilac: rgba(110, 72, 208, .08);
+  --mint: rgba(15, 138, 104, .07);
+  --shadow: 0 20px 60px rgba(40, 55, 110, .1);
+  --glow: 0 0 40px rgba(80, 100, 200, .06);
 }
 
 * { box-sizing: border-box; }
@@ -55,8 +59,8 @@ body {
     radial-gradient(ellipse at 88% 18%, rgba(0, 160, 255, .12), transparent 31rem),
     var(--page);
   color: var(--ink);
-  font-family: "Aptos", "Segoe UI", sans-serif;
-  transition: background-color .24s, color .24s;
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+  transition: background-color .3s, color .3s;
 }
 body::before {
   position: fixed;
