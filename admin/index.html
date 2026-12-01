@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Chat Mitra — Admin Login</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <h1>Chat Mitra Admin</h1>
+    <p>Moderator &amp; Safety Control Panel</p>
+    <form id="loginForm">
+      <label for="adminPass">Admin token</label>
+      <input type="password" id="adminPass" autocomplete="current-password" required>
+      <button type="submit">Unlock Panel</button>
+      <p id="loginError" class="message error-text" role="alert" aria-live="polite"></p>
+    </form>
+  </main>
+</body>
+</html>

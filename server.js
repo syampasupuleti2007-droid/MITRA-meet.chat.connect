@@ -22,16 +22,19 @@ app.use((req, res, next) => {
   const allowedOrigins = [
     "https://chat-mitra-admin.onrender.com",
     "https://mitra-meet-chat-connect-1.onrender.com",
-    "http://localhost:3000"
+    "http://localhost:3000",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500"
   ];
-  const origin = req.headers.origin;
+  const origin = req.get("origin");
   if (allowedOrigins.includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
+    res.vary("Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-token");
   if (req.method === "OPTIONS") {
-    return res.status(200).end();
+    return res.sendStatus(204);
   }
   next();
 });
@@ -45,19 +48,11 @@ const groupRooms = new Map();
 const matchingGroups = new Set();
 const MAX_PUBLIC_GROUPS_PER_COHORT = 50;
 const adminToken = process.env.ADMIN_TOKEN || "";
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, x-admin-token");
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
-  }
-  next();
-});
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(express.json({ limit: "12kb" }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/admin", express.static(path.join(__dirname, "admin")));
 
 app.get("/search", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "search.html"));
@@ -90,6 +85,18 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+function verifyAdmin(req, res, next) {
+  if (!sameSecret(req.get("x-admin-token"))) {
+    return res.status(401).json({ error: "Unauthorized admin access" });
+  }
+  next();
+}
+
+function requireEitherAdmin(req, res, next) {
+  if (sameSecret(req.get("x-admin-token"))) return next();
+  return requireAdmin(req, res, next);
+}
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: mongoose.connection.readyState === 1 ? "ok" : "unavailable" });
 });
@@ -100,6 +107,40 @@ app.get("/api/admin/reports", requireAdmin, async (_req, res, next) => {
     res.json({ reports });
   } catch (error) {
     next(error);
+  }
+});
+app.post("/api/admin/restrict", requireEitherAdmin, async (req, res) => {
+  try {
+    const { userId, reason = "Violation", durationHours = 1, reportId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ error: "userId is required" });
+    }
+
+    const hours = Number(durationHours) > 0 ? Number(durationHours) : 1;
+    const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000);
+    const normalizedUserId = String(userId).trim();
+
+    const restriction = await Restriction.findOneAndUpdate(
+      { userId: normalizedUserId },
+      { $set: { reason: String(reason || "Violation").trim(), expiresAt } },
+      { upsert: true, new: true, runValidators: true }
+    );
+
+    if (reportId && mongoose.isValidObjectId(reportId)) {
+      await Report.findByIdAndUpdate(reportId, { status: "restricted" }).catch(() => {});
+    }
+
+    const target = activeUsers.get(normalizedUserId);
+    if (target) {
+      target.socket.emit("restricted", { expiresAt });
+      target.socket.disconnect(true);
+    }
+
+    return res.status(201).json({ restriction });
+  } catch (err) {
+    console.error("Restrict error:", err);
+    return res.status(500).json({ error: "Failed to restrict user" });
   }
 });
 
@@ -747,28 +788,11 @@ io.on("connection", (socket) => {
     publicStatus(user.ageGroup);
   });
 });
-const ADMIN_SECRET = process.env.ADMIN_SECRET || "mitra-admin-2026";
-
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, x-admin-token");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  if (req.method === "OPTIONS") return res.sendStatus(200);
-  next();
-});
-
-function verifyAdmin(req, res, next) {
-  const token = req.headers["x-admin-token"];
-  if (token !== ADMIN_SECRET) {
-    return res.status(401).json({ error: "Unauthorized admin access" });
-  }
-  next();
-}
 
 app.post("/api/admin/login", (req, res) => {
-  const { password } = req.body;
-  if (password === ADMIN_SECRET) {
-    return res.json({ success: true, token: ADMIN_SECRET });
+  const { password } = req.body || {};
+  if (sameSecret(password)) {
+    return res.json({ success: true, token: adminToken });
   }
   res.status(401).json({ success: false, message: "Invalid admin password" });
 });
@@ -776,13 +800,14 @@ app.post("/api/admin/login", (req, res) => {
 app.get("/api/admin/overview", verifyAdmin, async (req, res) => {
   try {
     const reports = await Report.find().sort({ createdAt: -1 }).limit(50);
-    const restrictions = await Restriction.find().sort({ createdAt: -1 }).limit(50);
+    const activeRestrictionFilter = { expiresAt: { $gt: new Date() } };
+    const restrictions = await Restriction.find(activeRestrictionFilter).sort({ createdAt: -1 }).limit(50);
     const blocks = await Block.find().sort({ createdAt: -1 }).limit(50);
 
     res.json({
       stats: {
         totalReports: await Report.countDocuments(),
-        activeRestrictions: await Restriction.countDocuments(),
+        activeRestrictions: await Restriction.countDocuments(activeRestrictionFilter),
         totalBlocks: await Block.countDocuments(),
       },
       reports,

@@ -21,6 +21,7 @@ MITRA is a nickname-based text chat: **Meet. Chat. Connect.** It uses HTML, CSS,
    ```
 
 5. Open `http://localhost:3000`.
+6. Open `http://localhost:3000/admin/` and sign in with the same `ADMIN_TOKEN`.
 
 The server intentionally refuses to start without MongoDB and an admin token; it does not silently switch to an in-memory demo database.
 
@@ -32,7 +33,7 @@ The server intentionally refuses to start without MongoDB and an admin token; it
 - Real-time messages, emoji insertion, six curated built-in stickers, limited member photo sharing, typing status, online counts, blocking, and reporting
 - Group members can select a specific person to report or block; blocking leaves the group and prevents joining groups together
 - MongoDB-backed blocks, reports, and one-hour restrictions after a moderator confirms a serious report
-- Admin report review at the “Moderation” link; the admin token is sent to the server for each request and is not stored by the page
+- Same-origin moderator dashboard at `/admin/` for reports, restrictions, and blocks; the token is kept only for the current browser tab
 - Light/dark theme preference and responsive layout
 - HTTP rate limiting, per-chat message rate limiting, message size limits, and a basic explicit-content filter
 - Reports are automatically removed after six months; invite links expire after ten minutes if unused
@@ -51,7 +52,7 @@ Chat contents and public group membership are not saved as chat history; active 
 
 ## Deployment
 
-Use a Node.js host with a free tier that supports long-lived WebSocket connections, and provision MongoDB Atlas separately. Configure `MONGODB_URI`, `ADMIN_TOKEN`, `NODE_ENV=production`, and the host-provided `PORT` as server environment variables. Deploy from the repository root with `npm install` and `npm start`; serve the app over HTTPS so browsers can use secure clipboard access and protect admin credentials in transit.
+Use a Node.js host with a free tier that supports long-lived WebSocket connections, and provision MongoDB Atlas separately. Configure `MONGODB_URI`, `ADMIN_TOKEN`, `NODE_ENV=production`, and the host-provided `PORT` as server environment variables. The admin dashboard is served by this same backend at `/admin/`, so it does not need a separate frontend service or API URL. Deploy from the repository root with `npm install` and `npm start`; serve the app over HTTPS so browsers can use secure clipboard access and protect admin credentials in transit.
 
 Free hosting plans may sleep when idle, restrict concurrent connections or monthly runtime, and change their quotas. MongoDB Atlas free-tier storage and throughput are also limited and may change. Socket.IO chat sessions and private rooms are held in a single server process, so this version is not horizontally scalable; use a compatible shared Socket.IO adapter and revisit rate limits before running multiple server instances.
 

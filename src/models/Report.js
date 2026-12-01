@@ -14,7 +14,7 @@ const reportSchema = new mongoose.Schema(
     message: { type: String, default: "", maxlength: 1000 },
     status: {
       type: String,
-      enum: ["pending", "dismissed", "confirmed"],
+      enum: ["pending", "dismissed", "confirmed", "restricted"],
       default: "pending"
     },
     reviewedAt: { type: Date, default: null }

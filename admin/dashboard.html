@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Chat Mitra — Moderator Dashboard</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Chat Mitra — Admin Console</h1>
+    <nav aria-label="Dashboard actions">
+      <button id="refreshButton" class="btn-secondary" type="button">Refresh</button>
+      <button id="logoutButton" class="btn-danger" type="button">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <p id="dashboardMessage" class="message" role="status" aria-live="polite"></p>
+
+    <section class="stats-grid" aria-label="Moderation totals">
+      <article class="card">
+        <span>Total Reports</span>
+        <h2 id="statReports">0</h2>
+      </article>
+      <article class="card">
+        <span>Active Restrictions</span>
+        <h2 id="statRestrictions">0</h2>
+      </article>
+      <article class="card">
+        <span>Total Blocks</span>
+        <h2 id="statBlocks">0</h2>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Incoming Reports</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Reported User</th>
+              <th scope="col">Reason / Message</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Active Restrictions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">User ID</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Expires</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="restrictionsTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
